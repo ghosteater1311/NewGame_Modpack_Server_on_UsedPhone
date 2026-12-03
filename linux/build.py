@@ -1,4 +1,4 @@
-"""Build a separate HTC U11 RAM-only console image with a 240-second reboot."""
+"""Build a separate HTC U11 RAM-only console image with a cancellable 900-second reboot."""
 import argparse
 import gzip
 import hashlib
@@ -34,7 +34,8 @@ def restore_timer(init):
     timer = (
         TIMER_MARKER + b"\n"
         b"(\n"
-        + f"    /bin/busybox sleep {REBOOT_SECONDS}\n".encode()
+        + f"    /bin/busybox sleep {REBOOT_SECONDS} &&\n".encode()
+        + b"    [ ! -e /tmp/keep-running ] &&\n"
         + b"    /bin/busybox reboot -f\n"
         b") </dev/null >/dev/null 2>&1 &\n\n"
     )
@@ -126,4 +127,4 @@ if __name__ == "__main__":
     with args.output.open("xb") as stream:
         stream.write(image)
     print(f"{checksum}  {args.output}")
-    print(f"Automatic reboot: {REBOOT_SECONDS} seconds after /init starts")
+    print(f"Automatic reboot: {REBOOT_SECONDS} seconds after /init starts, unless /tmp/keep-running exists")

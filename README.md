@@ -18,6 +18,7 @@ The Mac sends the Linux image over USB. Linux runs in the phone’s RAM, and you
 Open Terminal in the folder that contains this README. Run these two commands.
 
 ```sh
+cd linux
 adb -d shell getprop ro.product.device
 adb -d shell getprop ro.boot.flash.locked
 ```
@@ -35,7 +36,9 @@ echo '21e3862142f12ec2348c6220af9ad6bcf26b54bde7ba907e7f05085b8eaa523d  linux/u1
 You can build the image file by using `build.py`.
 
 ```sh
-python3 build.py
+python3 build.py \
+    --init init-console \
+    --output u11-linux-console.img
 ```
 
 When the check prints `OK`, run `adb -d reboot bootloader`. Wait for the bootloader menu on the phone. Run `fastboot devices` and check that only the U11 is listed. Then run this command on the Mac.
@@ -59,7 +62,71 @@ screen /dev/cu.usbmodemU11LAB02* 115200
 
 If Terminal says `no matches found`, wait a few seconds and try again. When Screen opens, press **Return**. At the `u11-linux#` prompt, type `uname -r`. The phone should print `4.4.145-perf-g4cae36a`. In an earlier test, Linux used **265.9 MB of RAM** after about one minute. [View the test results](reports/console-report.txt).
 
-- **Note that**: the linux by default only run in 900 seconds (15 mins). We are currently developing to try make it run within unlimited time.
+- **Note that**: the linux by default only run in 900 seconds (15 mins). We are currently developing to try make it run within unlimited time. Try:
+
+```sh
+/bin/busybox touch /tmp/keep-running
+```
+
+To check up time current:
+
+```sh
+awk '{printf "Uptime: %dh %dm %ds\n", $1/3600, ($1%3600)/60, $1%60}' /proc/uptime
+```
+
+Check Memory:
+
+```sh
+grep -E '^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):' /proc/meminfo
+
+awk '
+/^MemTotal:/ {t=$2}
+/^MemAvailable:/ {a=$2}
+END {
+    printf "Total:     %.2f MB\n", t*1024/1000000
+    printf "Used:      %.2f MB\n", (t-a)*1024/1000000
+    printf "Available: %.2f MB\n", a*1024/1000000
+    printf "Usage:     %.2f%%\n", (t-a)*100/t
+}' /proc/meminfo
+```
+
+Check Potential Kernel Errors:
+
+```sh
+dmesg | grep -iE 'error|fail|panic|warning|timeout|fault|watchdog|oom|thermal'
+
+dmesg | grep -iE 'out of memory|oom|killed process'
+```
+
+Check CPU:
+
+```sh
+cat /proc/cpuinfo
+cat /proc/loadavg
+/bin/busybox top -b -n 1
+```
+
+Check Temperature:
+
+```sh
+for z in /sys/class/thermal/thermal_zone*; do
+    echo "$(cat "$z/type"): $(cat "$z/temp")"
+done
+```
+
+Check Battery Information:
+
+```sh
+cat /sys/class/power_supply/battery/uevent
+```
+
+Check Running Process:
+
+```sh
+ps
+cat /proc/1/status
+cat /proc/mounts
+```
 
 **4. Return to Android.** To end the Linux session, type `reboot -f` at the `u11-linux#` prompt. The USB shell closes. Once Android starts, run this command on the Mac.
 

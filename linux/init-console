@@ -1,0 +1,65 @@
+#!/bin/sh
+export PATH=/bin HOME=/ TERM=vt100
+bb=/bin/busybox
+if [ "$1" = terminal ]; then
+    # A fresh session opens the gadget terminal as its controlling tty.
+    exec 0<>"$2"
+    exec 1>&0 2>&0
+    $bb stty sane
+    echo 'HTC U11 native Linux'
+    export PS1='u11-linux# '
+    exec /bin/sh -i
+fi
+if [ "$1" != setup ]; then
+    /bin/sh /init setup
+    $bb reboot -f
+    while :; do $bb sleep 10; done
+fi
+set -e
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+$bb mount -t configfs configfs /config
+g=/config/usb_gadget/g1
+$bb mkdir "$g"
+cd "$g"
+echo 0x0525 > idVendor
+echo 0xa4a7 > idProduct
+$bb mkdir strings/0x409 configs/c.1
+echo U11LAB02 > strings/0x409/serialnumber
+echo 'U11 RAM Linux' > strings/0x409/manufacturer
+$bb mkdir functions/acm.usb0
+$bb ln -s "$g/functions/acm.usb0" configs/c.1/acm.usb0
+port=$($bb cat functions/acm.usb0/port_num 2>/dev/null) || port=''
+# Some vendor kernels use a different driver name for the ACM terminal.
+find_terminals() {
+    names=''
+    for entry in /sys/class/tty/ttyGS* /sys/class/tty/ttyHSUSB* /sys/class/tty/ttyACM*; do
+        [ -r "$entry/dev" ] || continue
+        name=${entry##*/}
+        case "$name" in ttyGS"$port"|ttyHSUSB"$port"|ttyACM"$port") :;; *) [ -z "$port" ] || continue;; esac
+        IFS=: read -r major minor < "$entry/dev"
+        [ -c "/dev/$name" ] || $bb mknod "/dev/$name" c "$major" "$minor"
+        names="$names $name"
+    done
+}
+find_terminals
+# Make the idle memory sample readable from the Mac even without a shell.
+$bb sleep 60
+$bb cat /proc/meminfo > /tmp/idle-meminfo
+read -r uptime _ < /proc/uptime
+total=$($bb awk '/^MemTotal:/{print $2}' /tmp/idle-meminfo)
+avail=$($bb awk '/^MemAvailable:/{print $2}' /tmp/idle-meminfo)
+echo "U11 Linux t=$uptime total=$total avail=$avail port=$port tty=$names" > strings/0x409/product
+for udc in /sys/class/udc/*; do
+    [ -e "$udc" ] || continue
+    echo "${udc##*/}" > UDC && break
+done
+for delay in 1 2 3 4 5; do
+    find_terminals
+    [ -n "$names" ] && break
+    $bb sleep 1
+done
+for name in $names; do
+    (while :; do $bb setsid /bin/sh /init terminal "/dev/$name"; $bb sleep 1; done) &
+done
+while :; do $bb sleep 30; done
