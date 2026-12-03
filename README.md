@@ -43,7 +43,6 @@ python3 build.py \
 
 When the check prints `OK`, run `adb -d reboot bootloader`. Wait for the bootloader menu on the phone. Run `fastboot devices` and check that only the U11 is listed. Then run this command on the Mac.
 
-
 ```sh
 fastboot getvar boot-mode
 ```
@@ -51,7 +50,7 @@ fastboot getvar boot-mode
 When you see `boot-mode: FASTBOOT`, start Linux.
 
 ```sh
-fastboot boot linux/u11-linux-console.img
+fastboot boot u11-linux-console.img
 ```
 
 **3. Open the Linux shell.** After Fastboot shows `Booting` and `OKAY`, wait about **one minute**. The phone may still show the HTC logo. Open the USB shell from the Mac.
@@ -62,8 +61,9 @@ screen /dev/cu.usbmodemU11LAB02* 115200
 
 If Terminal says `no matches found`, wait a few seconds and try again. When Screen opens, press **Return**. At the `u11-linux#` prompt, type `uname -r` or `uname -a`. The phone should print `4.4.145-perf-g4cae36a`. In an earlier test, Linux used **265.9 MB of RAM** after about one minute. [View the test results](reports/console-report.txt).
 
-**Note that**: 
-- Do not run infinite loop on console to avoid cannot out loops by Control + C. Our SIG* is currently has some bugs that could conflict with booting process. Check `grep -E '^(SigBlk|SigIgn|SigCgt):' /proc/$$/status` for more information. 
+**Note that**:
+
+- Do not run infinite loop on console to avoid cannot out loops by Control + C. Our SIG* is currently has some bugs that could conflict with booting process. Check `grep -E '^(SigBlk|SigIgn|SigCgt):' /proc/$$/status` for more information.
 - The Linux by default only run in 900 seconds (15 mins). We are currently developing to try make it run within unlimited time. Try:
 
 ```sh
