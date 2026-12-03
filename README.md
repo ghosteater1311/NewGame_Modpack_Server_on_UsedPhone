@@ -50,7 +50,7 @@ fastboot getvar boot-mode
 When you see `boot-mode: FASTBOOT`, start Linux.
 
 ```sh
-fastboot boot u11-linux-console.img
+fastboot -v boot u11-linux-console.img
 ```
 
 **3. Open the Linux shell.** After Fastboot shows `Booting` and `OKAY`, wait about **one minute**. The phone may still show the HTC logo. Open the USB shell from the Mac.
