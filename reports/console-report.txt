@@ -1,0 +1,61 @@
+4.4.145-perf-g4cae36a
+62.24 412.39
+PID1
+/bin/sh /init 
+PROCESSES
+/proc/1/cmdline /bin/sh
+/proc/583/cmdline /bin/sh
+/proc/584/cmdline /bin/sh
+/proc/585/cmdline /bin/busybox
+/proc/613/cmdline /bin/sh
+/proc/614/cmdline /bin/busybox
+/proc/615/cmdline /bin/sh
+MOUNTS
+rootfs / rootfs rw 0 0
+proc /proc proc rw,relatime 0 0
+sysfs /sys sysfs rw,relatime 0 0
+configfs /config configfs rw,relatime 0 0
+IDLE
+MemTotal:        3805848 kB
+MemFree:         3557984 kB
+MemAvailable:    3546204 kB
+Buffers:               0 kB
+Cached:             1668 kB
+SwapCached:            0 kB
+Active:              880 kB
+Inactive:           1056 kB
+Active(anon):        268 kB
+Inactive(anon):        0 kB
+Active(file):        612 kB
+Inactive(file):     1056 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:           268 kB
+Mapped:              428 kB
+Shmem:                 0 kB
+Slab:              44140 kB
+SReclaimable:      12932 kB
+SUnreclaim:        31208 kB
+KernelStack:        8176 kB
+PageTables:           92 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     1902924 kB
+Committed_AS:          0 kB
+VmallocTotal:   258867136 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+CmaTotal:         245760 kB
+CmaFree:          188968 kB
+KgslAlloc:           340 kB
+IonTotal:              0 kB
+IonInUse:              0 kB
+FreeCma:          188968 kB
+LIVE
+MemTotal:        3805848 kB
+MemAvailable:    3544340 kB

@@ -1,0 +1,4 @@
+96.29 597.78
+MemTotal:        3805848 kB
+MemAvailable:    3543852 kB
+[    0.000000] c0      0 Memory: 3551240K/3922688K available (20412K kernel code, 3062K rwdata, 8308K rodata, 7936K init, 5060K bss, 125688K reserved, 245760K cma-reserved)

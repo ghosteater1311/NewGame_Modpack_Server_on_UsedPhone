@@ -1,0 +1,4 @@
+backups/
+.DS_Store
+linux/__pycache__/
+summary.md
